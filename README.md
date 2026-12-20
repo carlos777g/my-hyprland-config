@@ -7,8 +7,9 @@ están en [`docs/`](docs/).
 
 ## Qué incluye
 
-- Hyprland: atajos inspirados en i3, teclado `us,es` (Win+Espacio cambia idioma),
-  Rofi, captura con Flameshot y recarga del fondo aleatorio.
+- Hyprland: atajos inspirados en i3, grupos de ventanas a los que puedes añadir
+  nuevas ventanas, teclado `us,es` (Win+Espacio cambia idioma), Rofi, captura
+  con Flameshot y recarga del fondo aleatorio.
 - Waybar: espacios y ventana a la izquierda, fecha/hora y `EN`/`ES` centrados,
   y red, Bluetooth, RAM, brillo, audio, batería y bandeja a la derecha.
 - Hypridle: apaga la pantalla tras 10 minutos de inactividad; no bloquea ni

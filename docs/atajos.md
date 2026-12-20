@@ -23,8 +23,14 @@
 | `SUPER+R`, luego `H/J/K/L` o flechas | Redimensionar; `Enter` o `Escape` sale del modo |
 | `SUPER+Tab` / `SUPER+SHIFT+Tab` | Siguiente/anterior ventana del grupo |
 | `SUPER+S` | Alternar agrupación de ventanas |
+| `SUPER+ALT+H/J/K/L` | Meter la ventana enfocada en el grupo hacia izquierda/abajo/arriba/derecha |
 | `SUPER+Space` | Cambiar entre inglés y español |
 | `XF86AudioRaiseVolume/LowerVolume/Mute` | Controles de audio |
 | `XF86MonBrightnessUp/Down` | Subir/bajar brillo |
 
 El indicador `EN`/`ES` de Waybar muestra el idioma activo del teclado.
+
+Para agregar una aplicación recién abierta (por ejemplo, Zathura) a un grupo,
+deja enfocada su ventana y pulsa `SUPER+ALT+H/J/K/L` según la dirección en la
+que esté el grupo. `SUPER+S` sigue sirviendo para alternar la agrupación de la
+ventana actual; `SUPER+Tab` y `SUPER+SHIFT+Tab` recorren las ventanas agrupadas.
