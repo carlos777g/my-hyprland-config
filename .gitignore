@@ -1,0 +1,16 @@
+# Local wallpaper collection (not redistributed with this rice)
+wallpapers/
+images/wallpapers/
+
+# Logs, backups, caches, and editor files
+*.log
+*.bak
+*.tmp
+*.swp
+backups/
+.cache/
+.DS_Store
+
+# Local secrets and environment overrides
+.env*
+!.env.example

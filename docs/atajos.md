@@ -1,0 +1,30 @@
+# Atajos de teclado
+
+`SUPER` (la tecla Windows) es el modificador principal.
+
+| Atajo | Acción |
+|---|---|
+| `SUPER+Enter` | Abrir Kitty |
+| `SUPER+D` | Launcher de aplicaciones Rofi |
+| `SUPER+M` o `SUPER+SHIFT+E` | Menú de energía Rofi |
+| `SUPER+Q` | Cerrar ventana activa |
+| `SUPER+F` | Alternar pantalla completa |
+| `SUPER+X` | Bloquear manualmente con Hyprlock |
+| `SUPER+SHIFT+C` | Recargar configuración de Hyprland |
+| `SUPER+SHIFT+R` | Recargar Hyprland y elegir/aplicar un fondo aleatorio |
+| `SUPER+SHIFT+S` | Selección de captura con Flameshot |
+| `SUPER+SHIFT+Space` | Alternar ventana flotante |
+| `SUPER+H/J/K/L` o flechas | Enfocar ventana en esa dirección |
+| `SUPER+SHIFT+H/J/K/L` o flechas | Mover ventana en esa dirección |
+| `SUPER+1`…`SUPER+9` | Ir al escritorio 1…9 |
+| `SUPER+0` | Ir al escritorio 10 |
+| `SUPER+SHIFT+1`…`SUPER+SHIFT+9` | Mover ventana al escritorio 1…9 |
+| `SUPER+SHIFT+0` | Mover ventana al escritorio 10 |
+| `SUPER+R`, luego `H/J/K/L` o flechas | Redimensionar; `Enter` o `Escape` sale del modo |
+| `SUPER+Tab` / `SUPER+SHIFT+Tab` | Siguiente/anterior ventana del grupo |
+| `SUPER+S` | Alternar agrupación de ventanas |
+| `SUPER+Space` | Cambiar entre inglés y español |
+| `XF86AudioRaiseVolume/LowerVolume/Mute` | Controles de audio |
+| `XF86MonBrightnessUp/Down` | Subir/bajar brillo |
+
+El indicador `EN`/`ES` de Waybar muestra el idioma activo del teclado.
