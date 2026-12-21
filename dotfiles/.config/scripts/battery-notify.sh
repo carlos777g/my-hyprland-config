@@ -52,6 +52,7 @@ done
 
 IFS= read -r battery_status <"$battery_dir/status" || exit 0
 IFS= read -r capacity <"$battery_dir/capacity" || exit 0
+battery_status=${battery_status,,}
 [[ $capacity =~ ^[0-9]{1,3}$ ]] || exit 0
 (( capacity >= 0 && capacity <= 100 )) || exit 0
 case $battery_status in

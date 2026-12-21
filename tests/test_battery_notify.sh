@@ -23,8 +23,16 @@ STUB
 chmod +x "$DUNSTIFY_BIN"
 
 write_battery() {
+  local status
+  case $1 in
+    charging) status=Charging ;;
+    discharging) status=Discharging ;;
+    full) status=Full ;;
+    'not charging') status='Not charging' ;;
+    *) printf 'Unknown fixture battery status: %s\n' "$1" >&2; return 1 ;;
+  esac
   printf 'Battery\n' >"$POWER_SUPPLY_ROOT/BAT1/type"
-  printf '%s\n' "$1" >"$POWER_SUPPLY_ROOT/BAT1/status"
+  printf '%s\n' "$status" >"$POWER_SUPPLY_ROOT/BAT1/status"
   printf '%s\n' "$2" >"$POWER_SUPPLY_ROOT/BAT1/capacity"
 }
 
