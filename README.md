@@ -40,6 +40,7 @@ no se incluyen en Git.
 
 - [Instalación y restauración](docs/instalacion.md)
 - [Atajos](docs/atajos.md)
+- [Waybar e indicador de idioma](docs/waybar.md)
 - [Inactividad, pantalla y bloqueo](docs/energia-e-inactividad.md)
 - [Fondos](docs/fondos.md)
 - [Dependencias y fuentes](docs/dependencias.md)

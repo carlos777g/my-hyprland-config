@@ -27,6 +27,7 @@
   "hyprland/language": {
     "keyboard-name": "keyd-virtual-keyboard",
     "format": "{}",
+    "format-": "EN",
     "format-en": "EN",
     "format-es": "ES",
     "tooltip-format": "{long}"

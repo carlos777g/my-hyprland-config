@@ -28,7 +28,9 @@
 | `XF86AudioRaiseVolume/LowerVolume/Mute` | Controles de audio |
 | `XF86MonBrightnessUp/Down` | Subir/bajar brillo |
 
-El indicador `EN`/`ES` de Waybar muestra el idioma activo del teclado.
+El indicador `EN`/`ES` de Waybar muestra el idioma activo del teclado. Consulta
+la [guía de Waybar](waybar.md) para detalles del indicador y su formato de
+respaldo cuando el idioma reportado viene vacío.
 
 Para agregar una aplicación recién abierta (por ejemplo, Zathura) a un grupo,
 deja enfocada su ventana y pulsa `SUPER+ALT+H/J/K/L` según la dirección en la
