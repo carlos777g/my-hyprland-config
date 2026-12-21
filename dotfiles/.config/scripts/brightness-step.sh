@@ -4,6 +4,7 @@ set -euo pipefail
 backlight_root=${BACKLIGHT_ROOT:-/sys/class/backlight}
 backlight_device=${BACKLIGHT_DEVICE:-amdgpu_bl0}
 swayosd_client=${SWAYOSD_CLIENT_BIN:-swayosd-client}
+brightnessctl=${BRIGHTNESSCTL_BIN:-brightnessctl}
 
 [[ $# == 1 ]] || exit 0
 case $1 in
@@ -28,16 +29,24 @@ else
   step=10
 fi
 
+if (( direction > 0 )); then
+  brightness_delta=$step%+
+else
+  brightness_delta=$step%-
+fi
+
+if [[ $brightnessctl == */* ]]; then
+  [[ -x $brightnessctl ]] || exit 0
+elif ! command -v "$brightnessctl" >/dev/null 2>&1; then
+  exit 0
+fi
+
+"$brightnessctl" --device "$backlight_device" set "$brightness_delta" >/dev/null 2>&1 || exit 0
+
 if [[ $swayosd_client == */* ]]; then
   [[ -x $swayosd_client ]] || exit 0
 elif ! command -v "$swayosd_client" >/dev/null 2>&1; then
   exit 0
 fi
 
-if (( direction > 0 )); then
-  brightness_change=+$step
-else
-  brightness_change=-$step
-fi
-
-"$swayosd_client" --device "$backlight_device" --brightness "$brightness_change" >/dev/null 2>&1 || true
+"$swayosd_client" --device "$backlight_device" --brightness +0 >/dev/null 2>&1 || true

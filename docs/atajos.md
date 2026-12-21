@@ -25,10 +25,13 @@
 | `SUPER+S` | Alternar agrupación de ventanas |
 | `SUPER+ALT+H/J/K/L` | Meter la ventana enfocada en el grupo hacia izquierda/abajo/arriba/derecha |
 | `SUPER+Space` | Cambiar entre inglés y español |
-| `XF86AudioRaiseVolume/LowerVolume/Mute` | Controles de audio |
-| `XF86MonBrightnessUp/Down` | Subir/bajar brillo con curva exponencial y paso base del 2% |
+| `XF86AudioRaiseVolume/LowerVolume/Mute` | Volumen/mute con OSD breve de SwayOSD |
+| `XF86MonBrightnessUp/Down` | Brillo con OSD: pasos 2% (0–19%), 5% (20–39%) y 10% (40–100%) |
 
-La rueda sobre el indicador de brillo de Waybar usa la misma curva y paso.
+Las ruedas de los indicadores de volumen y brillo de Waybar usan los mismos
+controles. SwayOSD muestra una barra con porcentaje abajo-centro durante la
+duración fija de su versión instalada; Dunst conserva las notificaciones
+generales y de batería.
 
 El indicador `EN`/`ES` de Waybar muestra el idioma activo del teclado. Consulta
 la [guía de Waybar](waybar.md) para detalles del indicador y su formato de

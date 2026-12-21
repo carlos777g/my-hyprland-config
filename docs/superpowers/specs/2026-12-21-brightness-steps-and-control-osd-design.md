@@ -30,14 +30,16 @@ cada acción. Se utiliza el mismo tramo al subir o bajar:
 | 40–100% | 10 puntos porcentuales |
 
 Por ejemplo, subir desde 19% aplica 2 puntos; la acción siguiente empieza ya
-por encima de 20% y aplica 5. En 20% se aplica 5 y en 40% se aplica 10. El
-brillo mínimo se mantiene en 1%.
+por encima de 20% y aplica 5. En 20% se aplica 5 y en 40% se aplica 10. Se
+conserva el comportamiento de mínimo que ya usa `brightnessctl`.
 
 Un helper común selecciona el paso usando la lectura del dispositivo
-`amdgpu_bl0` y delega el cambio a `swayosd-client`. Se invoca desde las teclas
-de brillo de Hyprland y el scroll-up/scroll-down de Waybar. Se elimina el
-exponente global, porque no representa los umbrales exactos del porcentaje
-visible.
+`amdgpu_bl0` y aplica el cambio con `brightnessctl`, conservando su
+comportamiento actual de mínimo. Después solicita a `swayosd-client` un cambio
+`+0` para mostrar el porcentaje sin ajustar el brillo por segunda vez. Se
+invoca desde las teclas de brillo de Hyprland y el scroll-up/scroll-down de
+Waybar. Se elimina el exponente global, porque no representa los umbrales
+exactos del porcentaje visible.
 
 ### OSD de volumen y brillo
 
@@ -47,11 +49,12 @@ visible.
 - SwayOSD enseña el porcentaje y su barra redondeada del tema instalado,
   centrado horizontalmente y situado a un margen del 15% desde el borde
   inferior.
-- Duración objetivo: 700 ms por ajuste. El OSD se actualiza durante ajustes
-  repetidos.
+- Se usa la duración incorporada en la versión instalada `0.1.0-5`; esa versión
+  no acepta duración configurable en su TOML ni en `swayosd-client`. El OSD se
+  actualiza durante ajustes repetidos.
 - El archivo `~/.config/swayosd/config.toml` (gestionado desde los dotfiles)
-  configura duración, margen inferior, porcentaje, volumen máximo y brillo
-  mínimo.
+  configura margen inferior, porcentaje y volumen máximo. SwayOSD solo muestra
+  el nivel después de que `brightnessctl` aplica el cambio.
 - Dunst permanece sin cambios para los avisos de conexión y umbrales de
   batería.
 
@@ -75,8 +78,9 @@ visible.
   máximo; ejecutar el helper con fixtures sin modificar el brillo real.
 - Probar acciones de volumen y mute usando un cliente falso y validar los
   valores recibidos.
-- Validar TOML, JSON, shell, Hyprland, sincronización con los archivos activos
-  y revisar el OSD en sesión, incluida pantalla completa.
+- Validar TOML contra los campos aceptados por SwayOSD 0.1.0-5, JSON, shell,
+  Hyprland, sincronización con los archivos activos y revisar el OSD en sesión,
+  incluida pantalla completa.
 - Si el servidor SwayOSD no está disponible, el helper termina sin bloquear el
   escritorio ni afectar Dunst. La recuperación del OSD se verifica iniciando
   de nuevo el servidor de sesión.

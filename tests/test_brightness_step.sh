@@ -9,9 +9,12 @@ trap 'rm -rf "$tmp"' EXIT
 export BACKLIGHT_ROOT="$tmp/backlight"
 export BACKLIGHT_DEVICE=amdgpu_bl0
 export SWAYOSD_CLIENT_BIN="$tmp/bin/swayosd-client"
+export BRIGHTNESSCTL_BIN="$tmp/bin/brightnessctl"
 export CLIENT_LOG="$tmp/client.log"
+export BRIGHTNESS_LOG="$tmp/brightness.log"
 mkdir -p "$BACKLIGHT_ROOT/$BACKLIGHT_DEVICE" "$tmp/bin"
 touch "$CLIENT_LOG"
+touch "$BRIGHTNESS_LOG"
 
 cat >"$SWAYOSD_CLIENT_BIN" <<'STUB'
 #!/usr/bin/env bash
@@ -22,6 +25,12 @@ fi
 STUB
 chmod +x "$SWAYOSD_CLIENT_BIN"
 
+cat >"$BRIGHTNESSCTL_BIN" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$BRIGHTNESS_LOG"
+STUB
+chmod +x "$BRIGHTNESSCTL_BIN"
+
 write_level() {
   printf '%s\n' "$1" >"$BACKLIGHT_ROOT/$BACKLIGHT_DEVICE/brightness"
   printf '%s\n' "$2" >"$BACKLIGHT_ROOT/$BACKLIGHT_DEVICE/max_brightness"
@@ -29,6 +38,7 @@ write_level() {
 
 clear_calls() {
   : >"$CLIENT_LOG"
+  : >"$BRIGHTNESS_LOG"
 }
 
 client_calls() {
@@ -49,6 +59,13 @@ assert_single_call() {
   grep -Fxq -- "$expected" "$CLIENT_LOG"
 }
 
+assert_brightness_action() {
+  local expected=$1
+  [[ $(wc -l <"$BRIGHTNESS_LOG" | tr -d ' ') == 1 ]] || return 1
+  grep -Fxq -- "--device amdgpu_bl0 set $expected" "$BRIGHTNESS_LOG" || return 1
+  assert_single_call '--device amdgpu_bl0 --brightness +0'
+}
+
 failures=0
 run_case() {
   local name=$1
@@ -67,78 +84,79 @@ test_upward_step_boundaries() {
   write_level 19 100
   run_helper up
   [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT ]] || return 1
-  assert_single_call '--device amdgpu_bl0 --brightness +2' || return 1
+  assert_brightness_action '2%+' || return 1
 
   clear_calls
   write_level 20 100
   run_helper up
-  assert_single_call '--device amdgpu_bl0 --brightness +5' || return 1
+  assert_brightness_action '5%+' || return 1
 
   clear_calls
   write_level 39 100
   run_helper up
-  assert_single_call '--device amdgpu_bl0 --brightness +5' || return 1
+  assert_brightness_action '5%+' || return 1
 
   clear_calls
   write_level 40 100
   run_helper up
-  assert_single_call '--device amdgpu_bl0 --brightness +10'
+  assert_brightness_action '10%+'
 }
 
 test_downward_step_boundaries() {
   write_level 19 100
   run_helper down
-  assert_single_call '--device amdgpu_bl0 --brightness -2' || return 1
+  assert_brightness_action '2%-' || return 1
 
   clear_calls
   write_level 20 100
   run_helper down
-  assert_single_call '--device amdgpu_bl0 --brightness -5' || return 1
+  assert_brightness_action '5%-' || return 1
 
   clear_calls
   write_level 39 100
   run_helper down
-  assert_single_call '--device amdgpu_bl0 --brightness -5' || return 1
+  assert_brightness_action '5%-' || return 1
 
   clear_calls
   write_level 40 100
   run_helper down
-  assert_single_call '--device amdgpu_bl0 --brightness -10'
+  assert_brightness_action '10%-'
 }
 
 test_floor_percentage_matches_waybar() {
   write_level 199 1000
   run_helper up
-  assert_single_call '--device amdgpu_bl0 --brightness +2' || return 1
+  assert_brightness_action '2%+' || return 1
 
   clear_calls
   write_level 200 1000
   run_helper up
-  assert_single_call '--device amdgpu_bl0 --brightness +5'
+  assert_brightness_action '5%+'
 }
 
 test_invalid_input_does_not_call_client() {
   write_level 50 100
   run_helper sideways
-  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 ]] || return 1
+  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 && ! -s $BRIGHTNESS_LOG ]] || return 1
 
   rm "$BACKLIGHT_ROOT/$BACKLIGHT_DEVICE/brightness"
   run_helper up
-  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 ]] || return 1
+  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 && ! -s $BRIGHTNESS_LOG ]] || return 1
 
   write_level 10 0
   run_helper up
-  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 ]] || return 1
+  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 && ! -s $BRIGHTNESS_LOG ]] || return 1
 
   write_level invalid 100
   run_helper down
-  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 ]]
+  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 && ! -s $BRIGHTNESS_LOG ]]
 }
 
 test_missing_client_is_quiet() {
   write_level 10 100
   SWAYOSD_CLIENT_BIN="$tmp/bin/not-installed" run_helper up
-  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 ]]
+  [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT && $(client_calls) == 0 ]] || return 1
+  grep -Fxq -- '--device amdgpu_bl0 set 2%+' "$BRIGHTNESS_LOG"
 }
 
 test_client_failure_is_quiet() {
@@ -146,7 +164,7 @@ test_client_failure_is_quiet() {
   export CLIENT_FAIL=1
   run_helper down
   [[ $HELPER_STATUS == 0 && -z $HELPER_OUTPUT ]] || return 1
-  assert_single_call '--device amdgpu_bl0 --brightness -10'
+  assert_brightness_action '10%-'
 }
 
 run_case 'upward step boundaries' test_upward_step_boundaries

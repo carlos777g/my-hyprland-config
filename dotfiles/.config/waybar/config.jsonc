@@ -54,14 +54,15 @@
   "backlight": {
     "device": "amdgpu_bl0",
     "format": "󰃠  {percent}%",
-    "on-scroll-up": "brightnessctl --device=amdgpu_bl0 --exponent=2 set 2%+",
-    "on-scroll-down": "brightnessctl --device=amdgpu_bl0 --exponent=2 set 2%-"
+    "on-scroll-up": "$HOME/.config/scripts/brightness-step.sh up",
+    "on-scroll-down": "$HOME/.config/scripts/brightness-step.sh down"
   },
   "pulseaudio": {
     "format": "{icon}  {volume}%",
     "format-muted": "󰝟  Muted",
     "format-icons": {"default": ["󰕿", "󰖀", "󰕾"]},
-    "scroll-step": 2
+    "on-scroll-up": "swayosd-client --output-volume +2 --max-volume 150",
+    "on-scroll-down": "swayosd-client --output-volume -2 --max-volume 150"
   },
   "battery": {
     "interval": 10,
