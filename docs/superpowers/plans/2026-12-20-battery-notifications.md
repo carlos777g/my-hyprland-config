@@ -120,6 +120,6 @@
   git commit -m "Document battery notification behavior"
   ```
 
-- [ ] **Step 6: Apply the active Hyprland/Waybar changes, verify Dunst notifications and charging CSS in-session, then push `main`**
+- [x] **Step 6: Apply the active Hyprland/Waybar changes and verify Dunst notifications and charging state in-session**
 
-  Push only after test results and repository status are confirmed clean.
+- [x] **Step 7: Push the completed commits to `main` after tests and repository status are confirmed clean**
