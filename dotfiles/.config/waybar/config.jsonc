@@ -54,7 +54,8 @@
   "backlight": {
     "device": "amdgpu_bl0",
     "format": "󰃠  {percent}%",
-    "scroll-step": 5
+    "on-scroll-up": "brightnessctl --device=amdgpu_bl0 --exponent=2 set 2%+",
+    "on-scroll-down": "brightnessctl --device=amdgpu_bl0 --exponent=2 set 2%-"
   },
   "pulseaudio": {
     "format": "{icon}  {volume}%",
