@@ -171,6 +171,15 @@ PY
   grep -Fq '#battery.charging' "$style"
 }
 
+test_battery_documentation() {
+  local guide="$repo_root/docs/bateria.md"
+  [[ -f $guide ]] || return 1
+  for expected in '85%' '30%' '10%' 'Alimentación conectada' 'Alimentación desconectada' 'XDG_RUNTIME_DIR' 'verde'; do
+    grep -Fq "$expected" "$guide" || return 1
+  done
+  grep -Fq 'docs/bateria.md' "$repo_root/README.md"
+}
+
 run_case 'baseline, adapter connect/disconnect, and no repeated status alerts' test_baseline_and_ac_transitions
 run_case '85 percent charging crossing' test_charge_85_crossing_once
 run_case '30 and 10 percent discharging crossings' test_discharge_30_and_10_crossings_once
@@ -178,6 +187,7 @@ run_case 'notification failure advances the snapshot' test_failed_notification_s
 run_case 'missing sysfs input preserves the last snapshot' test_missing_device_does_not_modify_state
 run_case 'missing runtime directory exits quietly' test_missing_runtime_directory_exits_quietly
 run_case 'Waybar battery and Dunst are wired into the session' test_waybar_hyprland_integration
+run_case 'battery notifications are documented' test_battery_documentation
 
 if (( failures > 0 )); then
   printf '%s test(s) failed\n' "$failures" >&2
