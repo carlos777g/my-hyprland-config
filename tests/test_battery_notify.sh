@@ -153,12 +153,31 @@ test_missing_runtime_directory_exits_quietly() {
   [[ -z $output ]]
 }
 
+test_waybar_hyprland_integration() {
+  local hypr_config="$repo_root/dotfiles/.config/hypr/hyprland.conf"
+  local waybar_config="$repo_root/dotfiles/.config/waybar/config.jsonc"
+  local style="$repo_root/dotfiles/.config/waybar/style.css"
+
+  grep -Fq 'exec-once = dunst' "$hypr_config" || return 1
+  python3 - "$waybar_config" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as source:
+    battery = json.load(source)["battery"]
+assert battery["interval"] == 10
+assert battery["on-update"] == "$HOME/.config/scripts/battery-notify.sh"
+PY
+  grep -Fq '#battery.charging' "$style"
+}
+
 run_case 'baseline, adapter connect/disconnect, and no repeated status alerts' test_baseline_and_ac_transitions
 run_case '85 percent charging crossing' test_charge_85_crossing_once
 run_case '30 and 10 percent discharging crossings' test_discharge_30_and_10_crossings_once
 run_case 'notification failure advances the snapshot' test_failed_notification_still_advances_state
 run_case 'missing sysfs input preserves the last snapshot' test_missing_device_does_not_modify_state
 run_case 'missing runtime directory exits quietly' test_missing_runtime_directory_exits_quietly
+run_case 'Waybar battery and Dunst are wired into the session' test_waybar_hyprland_integration
 
 if (( failures > 0 )); then
   printf '%s test(s) failed\n' "$failures" >&2

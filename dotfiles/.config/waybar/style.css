@@ -53,6 +53,7 @@ tooltip label { color: #e6e1e1; padding: 5px; }
 #memory { color: #d1e9d6; }
 #backlight { color: #ffdf9e; }
 #battery { color: #d1e9d6; }
+#battery.charging { color: #ffffff; background: #1f6b3b; border-color: #3a7a4b; }
 #battery.warning { color: #ffb4ab; }
 #battery.critical:not(.charging) { color: #ffdad6; background: #93000a; }
 #tray { padding: 0 8px; }

@@ -63,6 +63,8 @@
     "scroll-step": 2
   },
   "battery": {
+    "interval": 10,
+    "on-update": "$HOME/.config/scripts/battery-notify.sh",
     "format": "{icon}  {capacity}%",
     "format-charging": "󰂄  {capacity}%",
     "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
