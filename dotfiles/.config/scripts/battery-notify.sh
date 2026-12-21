@@ -3,6 +3,8 @@ set -euo pipefail
 
 power_root=${POWER_SUPPLY_ROOT:-/sys/class/power_supply}
 dunstify_bin=${DUNSTIFY_BIN:-dunstify}
+paplay_bin=${PAPLAY_BIN:-paplay}
+sound_file=${BATTERY_NOTIFY_SOUND_FILE:-/usr/share/sounds/freedesktop/stereo/message.oga}
 
 if [[ -n ${BATTERY_NOTIFY_STATE_FILE:-} ]]; then
   state_file=$BATTERY_NOTIFY_STATE_FILE
@@ -80,6 +82,13 @@ write_state() {
 
 notify() {
   local urgency=$1 title=$2 body=$3
+  if [[ -f $sound_file ]]; then
+    if [[ $paplay_bin == */* ]]; then
+      [[ -x $paplay_bin ]] && "$paplay_bin" --volume=32768 "$sound_file" >/dev/null 2>&1 || true
+    elif command -v "$paplay_bin" >/dev/null 2>&1; then
+      "$paplay_bin" --volume=32768 "$sound_file" >/dev/null 2>&1 || true
+    fi
+  fi
   (( notify_available == 1 )) || return 0
   "$dunstify_bin" -a "Hyprland battery" -u "$urgency" "$title" "$body" || true
 }

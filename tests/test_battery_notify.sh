@@ -10,8 +10,12 @@ export POWER_SUPPLY_ROOT="$tmp/power"
 export BATTERY_NOTIFY_STATE_FILE="$tmp/runtime/battery.state"
 export NOTIFY_LOG="$tmp/notifications.log"
 export DUNSTIFY_BIN="$tmp/bin/dunstify"
-mkdir -p "$POWER_SUPPLY_ROOT/BAT1" "$POWER_SUPPLY_ROOT/ACAD" "$tmp/bin" "$tmp/runtime"
+export PAPLAY_BIN="$tmp/bin/paplay"
+export BATTERY_NOTIFY_SOUND_FILE="$tmp/sounds/message.oga"
+export SOUND_LOG="$tmp/sounds.log"
+mkdir -p "$POWER_SUPPLY_ROOT/BAT1" "$POWER_SUPPLY_ROOT/ACAD" "$tmp/bin" "$tmp/runtime" "$tmp/sounds"
 touch "$NOTIFY_LOG"
+touch "$BATTERY_NOTIFY_SOUND_FILE" "$SOUND_LOG"
 
 cat >"$DUNSTIFY_BIN" <<'STUB'
 #!/usr/bin/env bash
@@ -21,6 +25,15 @@ if [[ ${NOTIFY_FAIL:-0} == 1 ]]; then
 fi
 STUB
 chmod +x "$DUNSTIFY_BIN"
+
+cat >"$PAPLAY_BIN" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$SOUND_LOG"
+if [[ ${PAPLAY_FAIL:-0} == 1 ]]; then
+  exit 1
+fi
+STUB
+chmod +x "$PAPLAY_BIN"
 
 write_battery() {
   local status
@@ -65,6 +78,7 @@ run_case() {
   shift
   rm -f "$BATTERY_NOTIFY_STATE_FILE"
   : >"$NOTIFY_LOG"
+  : >"$SOUND_LOG"
   if "$@"; then
     printf 'PASS %s\n' "$name"
   else
@@ -83,14 +97,30 @@ test_baseline_and_ac_transitions() {
   write_adapter 1
   run_helper
   [[ $(notification_count 'Conectado a corriente') == 1 ]] || return 1
+  [[ $(wc -l <"$SOUND_LOG") == 1 ]] || return 1
+  grep -Fq -- "$BATTERY_NOTIFY_SOUND_FILE" "$SOUND_LOG" || return 1
 
   run_helper
   [[ $(notification_count 'Conectado a corriente') == 1 ]] || return 1
+  [[ $(wc -l <"$SOUND_LOG") == 1 ]] || return 1
 
   write_battery discharging 41
   write_adapter 0
   run_helper
   [[ $(notification_count 'Alimentación desconectada') == 1 ]]
+}
+
+test_sound_failure_does_not_block_notification_or_state() {
+  write_battery discharging 50
+  write_adapter 0
+  run_helper
+  PAPLAY_FAIL=1
+  export PAPLAY_FAIL
+  write_battery charging 51
+  write_adapter 1
+  run_helper || return 1
+  unset PAPLAY_FAIL
+  [[ $(notification_count 'Conectado a corriente') == 1 ]]
 }
 
 test_charge_85_crossing_once() {
@@ -182,13 +212,14 @@ PY
 test_battery_documentation() {
   local guide="$repo_root/docs/bateria.md"
   [[ -f $guide ]] || return 1
-  for expected in '85%' '30%' '10%' 'Alimentación conectada' 'Alimentación desconectada' 'XDG_RUNTIME_DIR' 'verde'; do
+  for expected in '85%' '30%' '10%' 'Alimentación conectada' 'Alimentación desconectada' 'XDG_RUNTIME_DIR' 'verde' 'message.oga' 'paplay'; do
     grep -Fq "$expected" "$guide" || return 1
   done
   grep -Fq 'docs/bateria.md' "$repo_root/README.md"
 }
 
 run_case 'baseline, adapter connect/disconnect, and no repeated status alerts' test_baseline_and_ac_transitions
+run_case 'sound playback failure does not block notifications' test_sound_failure_does_not_block_notification_or_state
 run_case '85 percent charging crossing' test_charge_85_crossing_once
 run_case '30 and 10 percent discharging crossings' test_discharge_30_and_10_crossings_once
 run_case 'notification failure advances the snapshot' test_failed_notification_still_advances_state

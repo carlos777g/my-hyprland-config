@@ -5,6 +5,11 @@ Waybar muestra el porcentaje y un icono de carga. Cuando el estado es
 arrancar la sesión; `dunstify` entrega los avisos del script
 `~/.config/scripts/battery-notify.sh`.
 
+Los avisos también reproducen a volumen moderado el sonido `message.oga` del
+tema del sistema (`/usr/share/sounds/freedesktop/stereo/message.oga`) mediante
+`paplay`. Si el reproductor o el archivo no están disponibles, la notificación
+visual sigue funcionando sin sonido.
+
 ## Avisos
 
 - **Alimentación conectada**: informa que el equipo está conectado y muestra
