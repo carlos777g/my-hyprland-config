@@ -29,9 +29,9 @@
 | `XF86MonBrightnessUp/Down` | Brillo con OSD: pasos 2% (0–19%), 5% (20–39%) y 10% (40–100%) |
 
 Las ruedas de los indicadores de volumen y brillo de Waybar usan los mismos
-controles. SwayOSD muestra una barra con porcentaje abajo-centro durante la
-duración fija de su versión instalada; Dunst conserva las notificaciones
-generales y de batería.
+controles. El brillo lo ajusta `brightnessctl`; SwayOSD muestra el porcentaje
+actual sin volver a modificarlo. El OSD aparece abajo-centro con la duración fija
+de SwayOSD 0.1.0-5. Dunst conserva las notificaciones generales y de batería.
 
 El indicador `EN`/`ES` de Waybar muestra el idioma activo del teclado. Consulta
 la [guía de Waybar](waybar.md) para detalles del indicador y su formato de
